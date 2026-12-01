@@ -1,0 +1,15 @@
+version: 2
+updates:
+  - package-ecosystem: "gradle"
+    directory: "/"
+    commit-message:
+      prefix: "AAP-BAU"
+    schedule:
+      interval: "cron"
+      cronjob: "0 6 1,15 * *"
+      timezone: "Europe/Oslo"
+    cooldown:
+      default-days: 7
+    allow:
+      - dependency-name: "gradle-wrapper"
+    open-pull-requests-limit: 10

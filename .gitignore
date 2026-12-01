@@ -8,6 +8,7 @@
 !/.agents/
 .github/*
 !.github/copilot-instructions.md
+!.github/dependabot.yml
 .idea/
 .gradle/
 .DS_Store
