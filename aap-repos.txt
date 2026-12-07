@@ -26,6 +26,7 @@ aap-oppslag
 aap-paw-patrol
 aap-pdfgen
 aap-pdfgenerator
+aap-pdfgenerator-saksbehandling
 aap-pdfgen-meldekort
 aap-postmottak-backend
 aap-saksbehandling
