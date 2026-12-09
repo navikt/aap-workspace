@@ -61,6 +61,37 @@ Repoer som feiler vises tydelig; resten forsøkes fortsatt. CLI returnerer en
 feilkode hvis et repo feiler. Et batchbytte er ikke atomisk: vellykkede bytter
 blir ikke rullet tilbake dersom et annet repo feiler.
 
+### update-contracts.py
+
+Oppdaterer AAP-kontraktavhengigheter i `aap-*/gradle/libs*.toml` til nyeste
+stabile GitHub-release. Krever Git og innlogget GitHub CLI (`gh auth login`).
+Scriptet har ingen eksterne Python-avhengigheter; Python-kravet er deklarert
+i filen.
+
+Kjør med [uv](https://docs.astral.sh/uv/), som henter Python 3.11+ ved behov:
+
+```shell
+uv run --script update-contracts.py
+```
+
+Har du allerede Python 3.11+, kan du bruke `python3 update-contracts.py`.
+Bruk `--directory /sti/til/workspace` for å velge en annen workspace-mappe.
+
+Legg til `--include-komponenter` for også å oppdatere `no.nav.aap.kelvin`-
+avhengigheter til nyeste stabile release av `aap-kelvin-komponenter`:
+
+```shell
+uv run --script update-contracts.py --include-komponenter
+```
+
+Flagget inkluderer også hovedversjonsoppgraderinger. Uten flagget oppdateres
+bare kontraktavhengigheter.
+
+Scriptet viser foreslåtte endringer og ber om bekreftelse før lokale filer
+endres. Deretter kan du velge å opprette én PR per endret app. Dette krever
+push- og PR-tilgang og lager commits og pusher brancher fra isolerte worktrees
+basert på repoenes eksterne standardbrancher. Tester overlates til CI.
+
 ### latest-changed-repos.sh
 
 Viser sammendrag av hvilke endringer som er gjort nylig i repoene. 

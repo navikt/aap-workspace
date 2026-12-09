@@ -1,4 +1,23 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = []
+# ///
+"""Preview and update AAP contract dependencies.
+
+Run from the workspace with `uv run --script update-contracts.py`, or use
+`python3 update-contracts.py` with Python 3.11+. No third-party Python packages
+are required. Install Git and GitHub CLI (`gh`), then authenticate with
+`gh auth login`. The uv command downloads a compatible Python if needed.
+
+Use `--directory /path/to/workspace` to target another workspace.
+`no.nav.aap.kelvin` dependencies are opt-in with `--include-komponenter`,
+including major upgrades. Updates to local catalogs require confirmation.
+A second, separate confirmation creates
+commits, pushes branches and opens one PR per changed app using isolated
+worktrees from the remote default branches. This requires push/PR permissions.
+Tests are left to CI.
+"""
 
 import argparse
 from contextlib import contextmanager
@@ -24,9 +43,10 @@ CONTRACT_REPOSITORIES = {
     "no.nav.aap.tilgang": "aap-tilgang",
     "no.nav.aap.utbetal": "aap-utbetal",
 }
+KOMPONENTER_REPOSITORY = "aap-kelvin-komponenter"
 
 
-def contract_repository(library):
+def dependency_repository(library, include_komponenter=False):
     module = (
         library.get("module", f"{library.get('group', '')}:{library.get('name', '')}")
         if isinstance(library, dict)
@@ -34,15 +54,19 @@ def contract_repository(library):
     )
     group, _, artifact = module.partition(":")
     artifact = artifact.split(":")[0]
-    if not group.startswith("no.nav.aap.") or not (
+    if include_komponenter and group == "no.nav.aap.kelvin":
+        repo = KOMPONENTER_REPOSITORY
+    elif not group.startswith("no.nav.aap.") or not (
         artifact == "kontrakt" or artifact.endswith("-kontrakt")
     ):
         return None
-    if group not in CONTRACT_REPOSITORIES:
+    elif group not in CONTRACT_REPOSITORIES:
         raise ValueError(f"Unknown contract producer: {module}")
+    else:
+        repo = CONTRACT_REPOSITORIES[group]
     if not isinstance(library, dict):
-        raise ValueError(f"Use an inline table for contract dependency: {module}")
-    return CONTRACT_REPOSITORIES[group]
+        raise ValueError(f"Use an inline table for dependency: {module}")
+    return repo
 
 
 def numeric_version(version):
@@ -82,11 +106,11 @@ def latest_release(repo):
     return version
 
 
-def update_catalog(source, releases):
+def update_catalog(source, releases, include_komponenter=False):
     catalog = tomllib.loads(source)
     replacements = {}
     for alias, library in catalog.get("libraries", {}).items():
-        repo = contract_repository(library)
+        repo = dependency_repository(library, include_komponenter)
         if repo is None:
             continue
         version = library.get("version")
@@ -97,7 +121,7 @@ def update_catalog(source, releases):
             key = ("libraries", alias)
             old = version
         else:
-            raise ValueError(f"Unsupported contract version for {alias}: {version!r}")
+            raise ValueError(f"Unsupported dependency version for {alias}: {version!r}")
         if repo not in releases:
             raise ValueError(f"No approved release for {repo}; rerun the preview")
         new = releases[repo]
@@ -141,7 +165,7 @@ def update_catalog(source, releases):
     return updated, changes
 
 
-def plan_updates(root, releases=None):
+def plan_updates(root, releases=None, include_komponenter=False):
     print("Scanning backend version catalogs...", flush=True)
     paths = sorted(root.glob("aap-*/gradle/libs*.toml"))
     if not paths:
@@ -153,9 +177,9 @@ def plan_updates(root, releases=None):
             repo
             for source in sources.values()
             for library in tomllib.loads(source).get("libraries", {}).values()
-            if (repo := contract_repository(library)) is not None
+            if (repo := dependency_repository(library, include_komponenter)) is not None
         }
-        print(f"Fetching latest stable releases for {len(repos)} contract producer(s)...", flush=True)
+        print(f"Fetching latest stable releases for {len(repos)} dependency producer(s)...", flush=True)
         releases = {}
         for index, repo in enumerate(sorted(repos), start=1):
             print(f"  [{index}/{len(repos)}] Fetching navikt/{repo}...", flush=True)
@@ -167,7 +191,7 @@ def plan_updates(root, releases=None):
     for index, (path, source) in enumerate(sources.items(), start=1):
         print(f"[{index}/{len(paths)}] Checking {path.relative_to(root)}...", flush=True)
         try:
-            updated, changes = update_catalog(source, releases)
+            updated, changes = update_catalog(source, releases, include_komponenter)
         except ValueError as error:
             raise ValueError(f"{path.relative_to(root)}: {error}") from error
         if changes:
@@ -273,9 +297,9 @@ def pull_request_worktrees(root, repos):
             print("Temporary worktrees cleaned up.", flush=True)
 
 
-def create_pull_requests(root, repos, releases):
+def create_pull_requests(root, repos, releases, include_komponenter=False):
     with pull_request_worktrees(root, repos) as (temporary, bases):
-        plans, _ = plan_updates(temporary, releases)
+        plans, _ = plan_updates(temporary, releases, include_komponenter)
         grouped = {}
         for plan in plans:
             name = plan[0].relative_to(temporary).parts[0]
@@ -290,7 +314,10 @@ def create_pull_requests(root, repos, releases):
             write_updates(updates)
             paths = [str(path.relative_to(worktree)) for path, _, _, _ in updates]
             run_command(*git, "add", "--", *paths)
-            title = "AAP-BAU Oppdater kontraktavhengigheter"
+            title = (
+                "AAP-BAU Oppdater kontraktavhengigheter og Kelvin-komponenter"
+                if include_komponenter else "AAP-BAU Oppdater kontraktavhengigheter"
+            )
             print(f"  {name}: committing catalog updates...", flush=True)
             run_command(
                 *git, "commit", "-m", title,
@@ -304,7 +331,7 @@ def create_pull_requests(root, repos, releases):
                 for change in details
             ]
             body = (
-                "Oppdaterer kontraktavhengigheter til nyeste stabile GitHub-releaser.\n\n"
+                f"{title.removeprefix('AAP-BAU ')} til nyeste stabile GitHub-releaser.\n\n"
                 + "\n".join(changes)
                 + "\n\nValidering: CI. Ingen lokale tester er startet."
             )
@@ -329,12 +356,19 @@ def main(argv=None):
         "--directory", type=Path, default=Path(__file__).resolve().parent,
         help="Workspace directory (default: this script's directory)",
     )
+    parser.add_argument(
+        "--include-komponenter", action="store_true",
+        help=(
+            "Also update no.nav.aap.kelvin dependencies to the latest stable "
+            "aap-kelvin-komponenter release (including major upgrades)"
+        ),
+    )
     args = parser.parse_args(argv)
     try:
         root = args.directory.resolve(strict=True)
-        plans, releases = plan_updates(root)
+        plans, releases = plan_updates(root, include_komponenter=args.include_komponenter)
         if not plans:
-            print("All contracts are up to date.")
+            print("All selected dependencies are up to date.")
             return 0
         print(f"\nPreview: {len(plans)} catalog(s) would change.")
         if not confirm("Apply these updates to the local catalogs?"):
@@ -347,7 +381,7 @@ def main(argv=None):
             "default branches? This commits and pushes catalog updates; CI runs the tests."
         ):
             repos = sorted({path.parent.parent for path, _, _, _ in plans})
-            create_pull_requests(root, repos, releases)
+            create_pull_requests(root, repos, releases, args.include_komponenter)
         return 0
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
         print(f"Error: {error}", file=sys.stderr)
