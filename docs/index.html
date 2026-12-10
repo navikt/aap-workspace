@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="nb">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dokumentasjon | AAP</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #192838;
+        --muted: #526579;
+        --blue: #005b94;
+        --blue-dark: #003e69;
+        --line: #dce5eb;
+        --paper: #ffffff;
+        --canvas: #f3f6f7;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body { margin: 0; background: var(--canvas); color: var(--ink); font: 1rem/1.65 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      a { color: var(--blue-dark); text-underline-offset: .18em; }
+      a:hover { color: var(--blue); }
+      a:focus-visible { outline: 3px solid #ffbd46; outline-offset: 3px; border-radius: 3px; }
+      .hopp { position: absolute; z-index: 20; top: -5rem; left: 1rem; padding: .65rem 1rem; background: var(--paper); border-radius: .5rem; }
+      .hopp:focus { top: 1rem; }
+      .skjermleser { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+      .topp { background: linear-gradient(115deg, #003858 0%, #005b83 76%, #08798d 100%); color: #fff; }
+      .toppinnhold { max-width: 90rem; margin: auto; padding: 1.5rem clamp(1.25rem, 4vw, 3.5rem) 2rem; }
+      .merke { display: inline-flex; align-items: center; gap: .6rem; color: #fff; text-decoration: none; font-weight: 750; letter-spacing: .01em; }
+      .merke::before { content: ""; width: .68rem; height: .68rem; border-radius: 50%; background: #ffbd46; box-shadow: 0 0 0 .28rem #ffffff30; }
+      .merke:hover { color: #fff; text-decoration: underline; }
+      .overlinje { margin: 2.2rem 0 .2rem; color: #bfebf3; font-size: .75rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+      .topp h1 { margin: 0; max-width: 50rem; color: #fff; font-size: clamp(2rem, 4vw, 3.25rem); letter-spacing: -.045em; line-height: 1.15; }
+      .toppoverskrift { margin: 0; max-width: 50rem; color: #fff; font-size: clamp(2rem, 4vw, 3.25rem); font-weight: 750; letter-spacing: -.045em; line-height: 1.15; }
+      .topp .overlinje { margin: 2.2rem 0 .2rem; }
+      .topp .toppoverskrift { margin: 0; }
+      .topp p:last-child { margin: .85rem 0 0; color: #dceef3; max-width: 42rem; }
+      .layout { display: grid; grid-template-columns: minmax(15rem, 19rem) minmax(0, 1fr); align-items: start; gap: clamp(1rem, 3vw, 3rem); max-width: 90rem; margin: 0 auto; padding: clamp(1rem, 3vw, 2.5rem) clamp(1.25rem, 4vw, 3.5rem) 5rem; }
+      .sidepanel { position: sticky; top: 1rem; max-height: calc(100dvh - 2rem); overflow-y: auto; overscroll-behavior: contain; padding: 1.1rem .75rem 1.4rem; border: 1px solid var(--line); border-radius: .9rem; background: var(--paper); box-shadow: 0 3px 14px #18354d0a; scrollbar-color: #bccbd5 transparent; }
+      .sidepanel h2 { margin: .25rem .75rem .45rem; color: var(--muted); font-size: .74rem; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
+      .sidepanel a { display: block; padding: .52rem .75rem; border-radius: .48rem; color: #34495c; font-size: .88rem; line-height: 1.42; text-decoration: none; }
+      .sidepanel a:hover { background: #eef5f8; color: var(--blue-dark); }
+      .sidepanel a[aria-current="page"] { background: #e5f2f6; color: var(--blue-dark); box-shadow: inset 3px 0 var(--blue); font-weight: 700; }
+      .sidepanel .paragrafer { padding: 0; }
+      .navskille { height: 1px; margin: 1rem .7rem; background: var(--line); }
+      main { min-width: 0; min-height: 60vh; padding: clamp(1.5rem, 4vw, 3.5rem); background: var(--paper); border: 1px solid var(--line); border-radius: 1rem; box-shadow: 0 8px 34px #18354d0b; overflow-wrap: anywhere; }
+      main > :first-child { margin-top: 0; }
+      main h1, main h2, main h3, main h4 { line-height: 1.25; letter-spacing: -.025em; color: #163851; scroll-margin-top: 1.5rem; overflow-wrap: normal; }
+      main h1 { font-size: clamp(1.85rem, 3vw, 2.7rem); margin: 0 0 1.5rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--line); }
+      main h2 { font-size: clamp(1.35rem, 2vw, 1.65rem); margin: 2.5rem 0 .8rem; padding-top: .2rem; }
+      main h3 { font-size: 1.15rem; margin: 1.7rem 0 .5rem; }
+      main p, main ul, main ol { max-width: 76ch; }
+      main p { margin: .85rem 0 1.1rem; }
+      main li { margin: .3rem 0; padding-left: .2rem; }
+      main li::marker { color: var(--blue); }
+      main blockquote { margin: 1.4rem 0; padding: .4rem 1.25rem; border-left: 4px solid #62afbc; background: #f2f8f9; color: #34495c; }
+      main hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+      main :not(pre) > code { padding: .12em .36em; border-radius: .3rem; background: #edf2f5; color: #224965; font-size: .9em; overflow-wrap: anywhere; }
+      pre { max-width: 100%; overflow-x: auto; margin: 1.3rem 0; padding: 1.2rem 1.4rem; background: #14283b; color: #e7f2f6; border-radius: .65rem; font: .88rem/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; tab-size: 4; }
+      pre code { color: inherit; background: none; }
+      main img { max-width: 100%; height: auto; border-radius: .5rem; }
+      .tabellramme { max-width: 100%; overflow-x: auto; margin: 1.4rem 0; border: 1px solid var(--line); border-radius: .55rem; }
+      table { width: 100%; border-collapse: collapse; font-size: .91rem; }
+      th, td { padding: .65rem .85rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+      th { background: #edf5f7; color: #183a50; font-weight: 700; }
+      tr:last-child td { border-bottom: 0; }
+      tbody tr:nth-child(even) { background: #f8fafb; }
+      .mermaid { max-width: 100%; overflow-x: auto; background: #f7fafb; color: var(--ink); border: 1px solid var(--line); }
+      .mermaid svg { max-width: none; }
+      main details { margin: .6rem 0 1.4rem; font-size: .88rem; }
+      main details summary { color: var(--blue-dark); cursor: pointer; }
+      main details pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+      #melding { color: #8a1b1b; }
+      @media (max-width: 56rem) {
+        .layout { grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr); gap: 1rem; }
+        main { padding: 1.6rem; }
+      }
+      @media (max-width: 43rem) {
+        .toppinnhold { padding-bottom: 1.5rem; }
+        .overlinje { margin-top: 1.5rem; }
+        .layout { display: flex; flex-direction: column; padding-top: 1rem; gap: 1rem; }
+        .sidepanel { position: static; width: 100%; max-height: 16rem; }
+        main { width: 100%; min-height: 50vh; padding: 1.4rem; }
+      }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    </style>
+  </head>
+  <body>
+    <a class="hopp" href="#innhold">Hopp til innhold</a>
+    <header class="topp">
+      <div class="toppinnhold">
+        <a class="merke" href="?doc=lov-og-kode.md">AAP / dokumentasjon</a>
+        <p class="overlinje">System og regelverk</p>
+        <p class="toppoverskrift">Finn sammenhengen</p>
+        <p>Utforsk flytene, informasjonsmodellene og koblingen mellom lov og kode.</p>
+      </div>
+    </header>
+    <p id="dokumentstatus" class="skjermleser" role="status" aria-live="polite"></p>
+    <div class="layout">
+      <nav class="sidepanel" aria-label="Dokumenter">
+        <h2>Dokumenter</h2>
+        <a href="soknad-informasjonsmodell.md" data-dokument="soknad-informasjonsmodell.md">Søknad til postmottak: C4 og informasjonsmodell</a>
+        <a href="postmottak.md" data-dokument="postmottak.md">Postmottak: mottak, fordeling og overlevering</a>
+        <a href="meldekort.md" data-dokument="meldekort.md">Meldekort: utfylling og behandling</a>
+        <a href="oppgave.md" data-dokument="oppgave.md">aap-oppgave: oppgaver og arbeidsliste</a>
+        <a href="saksbehandling.md" data-dokument="saksbehandling.md">aap-saksbehandling: C4-containerdiagram</a>
+        <a href="behandlingsflyt.md" data-dokument="behandlingsflyt.md">Behandlingsflyt: sak, vedtak og utbetaling</a>
+        <a href="lov-og-kode.md" data-dokument="lov-og-kode.md">Lov og kode: oversikt over folketrygdloven kapittel 11</a>
+        <div class="navskille" aria-hidden="true"></div>
+        <h2 id="paragrafoverskrift">Folketrygdloven kapittel 11</h2>
+        <div class="paragrafer" role="group" aria-labelledby="paragrafoverskrift">
+          <a href="lov-og-kode-11-1.md" data-dokument="lov-og-kode-11-1.md">§ 11-1 Formål</a>
+          <a href="lov-og-kode-11-1-a.md" data-dokument="lov-og-kode-11-1-a.md">§ 11-1 a Internasjonal trygdekoordinering</a>
+          <a href="lov-og-kode-11-2.md" data-dokument="lov-og-kode-11-2.md">§ 11-2 Forutgående medlemskap</a>
+          <a href="lov-og-kode-11-3.md" data-dokument="lov-og-kode-11-3.md">§ 11-3 Oppholdskrav</a>
+          <a href="lov-og-kode-11-4.md" data-dokument="lov-og-kode-11-4.md">§ 11-4 Alder</a>
+          <a href="lov-og-kode-11-5.md" data-dokument="lov-og-kode-11-5.md">§ 11-5 Nedsatt arbeidsevne</a>
+          <a href="lov-og-kode-11-6.md" data-dokument="lov-og-kode-11-6.md">§ 11-6 Behov for bistand</a>
+          <a href="lov-og-kode-11-7.md" data-dokument="lov-og-kode-11-7.md">§ 11-7 Aktivitetsplikt</a>
+          <a href="lov-og-kode-11-8.md" data-dokument="lov-og-kode-11-8.md">§ 11-8 Fravær fra fastsatt aktivitet</a>
+          <a href="lov-og-kode-11-9.md" data-dokument="lov-og-kode-11-9.md">§ 11-9 Reduksjon ved aktivitetspliktbrudd</a>
+          <a href="lov-og-kode-11-10.md" data-dokument="lov-og-kode-11-10.md">§ 11-10 Meldeplikt</a>
+          <a href="lov-og-kode-11-11.md" data-dokument="lov-og-kode-11-11.md">§ 11-11 Oppfølging fra Nav</a>
+          <a href="lov-og-kode-11-12.md" data-dokument="lov-og-kode-11-12.md">§ 11-12 Varighet</a>
+          <a href="lov-og-kode-11-12-a.md" data-dokument="lov-og-kode-11-12-a.md">§ 11-12 a Opphevet overgangsordning</a>
+          <a href="lov-og-kode-11-13.md" data-dokument="lov-og-kode-11-13.md">§ 11-13 Sykepengeerstatning</a>
+          <a href="lov-og-kode-11-14.md" data-dokument="lov-og-kode-11-14.md">§ 11-14 AAP til studenter</a>
+          <a href="lov-og-kode-11-15.md" data-dokument="lov-og-kode-11-15.md">§ 11-15 AAP ved etablering av virksomhet</a>
+          <a href="lov-og-kode-11-16.md" data-dokument="lov-og-kode-11-16.md">§ 11-16 Opphevet</a>
+          <a href="lov-og-kode-11-17.md" data-dokument="lov-og-kode-11-17.md">§ 11-17 AAP som arbeidssøker</a>
+          <a href="lov-og-kode-11-18.md" data-dokument="lov-og-kode-11-18.md">§ 11-18 AAP under behandling av krav om uføretrygd</a>
+          <a href="lov-og-kode-11-19.md" data-dokument="lov-og-kode-11-19.md">§ 11-19 Beregningsgrunnlag</a>
+          <a href="lov-og-kode-11-20.md" data-dokument="lov-og-kode-11-20.md">§ 11-20 Størrelse og barnetillegg</a>
+          <a href="lov-og-kode-11-21.md" data-dokument="lov-og-kode-11-21.md">§ 11-21 Opphevet minsteytelse</a>
+          <a href="lov-og-kode-11-22.md" data-dokument="lov-og-kode-11-22.md">§ 11-22 Yrkesskade</a>
+          <a href="lov-og-kode-11-23.md" data-dokument="lov-og-kode-11-23.md">§ 11-23 Reduksjon ved delvis nedsatt arbeidsevne</a>
+          <a href="lov-og-kode-11-24.md" data-dokument="lov-og-kode-11-24.md">§ 11-24 Ytelser fra arbeidsgiver</a>
+          <a href="lov-og-kode-11-25.md" data-dokument="lov-og-kode-11-25.md">§ 11-25 Institusjonsopphold</a>
+          <a href="lov-og-kode-11-26.md" data-dokument="lov-og-kode-11-26.md">§ 11-26 Straffegjennomføring</a>
+          <a href="lov-og-kode-11-27.md" data-dokument="lov-og-kode-11-27.md">§ 11-27 Andre fulle ytelser</a>
+          <a href="lov-og-kode-11-28.md" data-dokument="lov-og-kode-11-28.md">§ 11-28 Andre reduserte ytelser</a>
+          <a href="lov-og-kode-11-29.md" data-dokument="lov-og-kode-11-29.md">§ 11-29 Ytelser etter annen lovgivning</a>
+          <a href="lov-og-kode-11-30.md" data-dokument="lov-og-kode-11-30.md">§ 11-30 Melding om vedtak og forhåndsvarsel</a>
+          <a href="lov-og-kode-11-31.md" data-dokument="lov-og-kode-11-31.md">§ 11-31 Nytt krav om AAP</a>
+        </div>
+      </nav>
+      <main id="innhold" tabindex="-1" aria-label="Valgt dokument">
+        <p id="melding" role="status">Laster dokumentet. Første visning krever nett for Markdown- og Mermaid-bibliotekene.</p>
+      </main>
+    </div>
+    <script type="module">
+      import { marked } from 'https://cdn.jsdelivr.net/npm/marked@15.0.12/lib/marked.esm.js';
+      import DOMPurify from 'https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.es.mjs';
+      import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs';
+
+      const innhold = document.getElementById('innhold');
+      const dokumentstatus = document.getElementById('dokumentstatus');
+      const dokumentlenker = [...document.querySelectorAll('[data-dokument]')];
+      const dokumenter = new Set(dokumentlenker.map((lenke) => lenke.dataset.dokument));
+      mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', flowchart: { useMaxWidth: false } });
+
+      // Mermaid-blokker beholdes som tekst til Mermaid selv lager diagrammet.
+      const vanligKode = marked.Renderer.prototype.code;
+      const renderer = new marked.Renderer();
+      renderer.code = function (token) {
+        if (token.lang === 'mermaid') {
+          const pre = document.createElement('pre');
+          pre.textContent = token.text;
+          return `<pre class="mermaid" aria-hidden="true">${pre.innerHTML}</pre><details><summary>Vis diagram som tekst</summary><pre>${pre.innerHTML}</pre></details>`;
+        }
+        return vanligKode.call(this, token);
+      };
+
+      async function visDokument(fil, flyttFokus = false) {
+        if (!dokumenter.has(fil)) return;
+        dokumentlenker.forEach((lenke) => {
+          if (lenke.dataset.dokument === fil) lenke.setAttribute('aria-current', 'page');
+          else lenke.removeAttribute('aria-current');
+        });
+        if (flyttFokus) innhold.focus();
+        dokumentstatus.textContent = 'Laster dokumentet.';
+        innhold.replaceChildren();
+        const status = document.createElement('p');
+        status.textContent = 'Laster dokumentet …';
+        innhold.append(status);
+        try {
+          const svar = await fetch(fil);
+          if (!svar.ok) throw new Error(`HTTP ${svar.status}`);
+          const html = marked.parse(await svar.text(), { renderer });
+          innhold.innerHTML = DOMPurify.sanitize(html);
+          innhold.querySelectorAll('table').forEach((tabell) => {
+            const ramme = document.createElement('div');
+            ramme.className = 'tabellramme';
+            ramme.tabIndex = 0;
+            ramme.setAttribute('role', 'region');
+            ramme.setAttribute('aria-label', 'Tabell, rull vannrett for mer innhold');
+            tabell.before(ramme);
+            ramme.append(tabell);
+          });
+          await mermaid.run({ nodes: innhold.querySelectorAll('.mermaid') });
+          document.title = `${innhold.querySelector('h1')?.textContent || 'Dokumentasjon'} | AAP`;
+          dokumentstatus.textContent = 'Dokumentet er lastet.';
+        } catch (feil) {
+          status.textContent = 'Kunne ikke vise dokumentet. Sjekk at Node-serveren kjører og at du har nett til CDN.';
+          status.setAttribute('role', 'alert');
+          innhold.replaceChildren(status);
+          dokumentstatus.textContent = '';
+          console.error('Kunne ikke vise dokumentet:', feil);
+        }
+      }
+
+      document.querySelectorAll('[data-dokument]').forEach((lenke) => {
+        lenke.addEventListener('click', (hendelse) => {
+          hendelse.preventDefault();
+          history.pushState(null, '', `?doc=${encodeURIComponent(lenke.dataset.dokument)}`);
+          visDokument(lenke.dataset.dokument, true);
+        });
+      });
+      innhold.addEventListener('click', (hendelse) => {
+        const lenke = hendelse.target instanceof Element ? hendelse.target.closest('a[href]') : null;
+        if (!lenke || hendelse.defaultPrevented || hendelse.button !== 0 || hendelse.metaKey || hendelse.ctrlKey || hendelse.shiftKey || hendelse.altKey) return;
+        const url = new URL(lenke.href);
+        const fil = url.pathname.split('/').pop();
+        if (url.origin !== location.origin || !dokumenter.has(fil)) return;
+        hendelse.preventDefault();
+        history.pushState(null, '', `?doc=${encodeURIComponent(fil)}${url.hash}`);
+        visDokument(fil, true);
+      });
+      addEventListener('popstate', () => visDokument(new URLSearchParams(location.search).get('doc') || [...dokumenter][0], true));
+      visDokument(new URLSearchParams(location.search).get('doc') || [...dokumenter][0]);
+    </script>
+  </body>
+</html>

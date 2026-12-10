@@ -1,5 +1,13 @@
 # .gitignore
 /*
+!/docs/
+!/docs/**
+!/lovinfo/
+!/lovinfo/**
+!/.agents/
+!/.agents/skills/
+!/.agents/skills/lov-og-kode/
+!/.agents/skills/lov-og-kode/SKILL.md
 !/*.*
 !gradle
 !gradlew
