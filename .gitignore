@@ -13,9 +13,14 @@
 !gradlew
 !templates/
 !CODEOWNERS
-.github/
+!/.agents/
+.github/*
+!.github/copilot-instructions.md
+!.github/dependabot.yml
 .idea/
 .gradle/
+.DS_Store
+.agent-shell/
 
 #generated file:
 settings.gradle.kts 

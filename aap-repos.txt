@@ -26,6 +26,7 @@ aap-oppslag
 aap-paw-patrol
 aap-pdfgen
 aap-pdfgenerator
+aap-pdfgenerator-saksbehandling
 aap-pdfgen-meldekort
 aap-postmottak-backend
 aap-saksbehandling
@@ -37,3 +38,4 @@ aap-tilgang
 aap-utbetal
 aap-test-token-provider
 aap-intern-sysdok
+aap-workflows
