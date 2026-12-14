@@ -1,0 +1,5 @@
+[tools]
+java = "temurin-25"
+node = "26"
+yarn = "latest"
+uv = "latest"
