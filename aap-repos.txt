@@ -39,3 +39,4 @@ aap-utbetal
 aap-test-token-provider
 aap-intern-sysdok
 aap-workflows
+aap-bigquery-terraform
